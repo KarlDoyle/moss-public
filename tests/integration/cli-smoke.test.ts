@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
 const CLI_ENTRY = resolve(REPO_ROOT, "src/cli.ts");
-const TSX_BIN = resolve(REPO_ROOT, "node_modules/.bin/tsx");
+const TSX_LOADER = import.meta.resolve("tsx");
 
 const GIT_AUTHOR_ENV = {
   GIT_AUTHOR_NAME: "moss-test",
@@ -60,13 +60,10 @@ function pathWithoutClaudeBinary(): string {
   return cachedSanitizedPath;
 }
 
-// Invoke the CLI by calling tsx directly. We deliberately avoid `pnpm exec`
-// here because pnpm refuses to run from a cwd that has no package.json,
-// which would defeat the goal of these tests (run the CLI against an
-// arbitrary target repo). tsx is resolved from the Moss workspace's
-// node_modules, then started with the temp repo as its cwd.
+// Load tsx through Node so the CLI can run without the launcher's IPC socket.
+// Resolve the loader here because the child runs in an unrelated repository.
 function runCli(args: readonly string[], cwd: string, timeoutMs = 30_000) {
-  return spawnSync(TSX_BIN, [CLI_ENTRY, ...args], {
+  return spawnSync(process.execPath, ["--import", TSX_LOADER, CLI_ENTRY, ...args], {
     cwd,
     timeout: timeoutMs,
     encoding: "utf8",
@@ -100,8 +97,17 @@ describe("CLI integration smoke (no real Ollama, no cloud)", () => {
     );
     try {
       const result = spawnSync(
-        TSX_BIN,
-        [CLI_ENTRY, "chat", "--provider", "ollama", "--model", "local-fixture"],
+        process.execPath,
+        [
+          "--import",
+          TSX_LOADER,
+          CLI_ENTRY,
+          "chat",
+          "--provider",
+          "ollama",
+          "--model",
+          "local-fixture",
+        ],
         {
           cwd: repo,
           input: "/edit change hello.txt\n/exit\n",
