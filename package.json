@@ -28,12 +28,12 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@types/node": "^24.19.4",
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
-    "tsx": "^4.23.15",
-    "typescript": "7.0.2",
-    "vite": "^8.4.0",
+    "tsx": "^4.23.16",
+    "typescript": "7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "dependencies": {
